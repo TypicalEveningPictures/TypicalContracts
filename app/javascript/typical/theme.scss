@@ -1,0 +1,172 @@
+// Typical Contracts: brand layer over DocuSeal's own styles.
+//
+// Kept in one file, imported last by application.scss and form.scss, so the
+// fork stays a thin layer on upstream and merges stay easy. Colours come from
+// the two daisyUI themes in tailwind.config.js ("typical", "typical-dark");
+// this file only covers what those themes cannot reach:
+//   1. TEP type: Josefin Sans headings, Karla text, no faked bold or italic.
+//   2. The appearance button's icon for its current mode.
+//   3. Dark mode for upstream markup that hardcodes light colours (bg-white,
+//      Tailwind's neutral/gray scales, white text on neutral keys).
+// The signed document itself (PDF page images) is never recoloured.
+
+// 1. Type -------------------------------------------------------------------
+
+html {
+  font-synthesis: none;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Josefin Sans', Karla, system-ui, sans-serif;
+}
+
+// 2. Appearance button --------------------------------------------------------
+
+.typical-theme-toggle {
+  .typical-theme-icon-light,
+  .typical-theme-icon-dark {
+    display: none;
+  }
+
+  &[data-mode='light'] {
+    .typical-theme-icon-system { display: none; }
+    .typical-theme-icon-light { display: block; }
+  }
+
+  &[data-mode='dark'] {
+    .typical-theme-icon-system { display: none; }
+    .typical-theme-icon-dark { display: block; }
+  }
+}
+
+// Avatar initials: gold on the ink chip, in both modes (upstream: purple).
+.bg-base-content.text-purple-300 {
+  color: hsl(var(--p));
+}
+
+// Gold is the colour of focus (TEP rule: gold leads).
+:focus-visible {
+  outline-color: hsl(var(--p));
+}
+
+// 3. Dark mode for hardcoded light colours ----------------------------------
+
+[data-theme='typical-dark'] {
+  // Surfaces
+  .bg-white,
+  .bg-gray-50 {
+    background-color: hsl(var(--b1));
+  }
+
+  .bg-neutral-100,
+  .bg-gray-100,
+  .hover\:bg-neutral-100:hover {
+    background-color: hsl(var(--b2));
+  }
+
+  .bg-neutral-200,
+  .bg-gray-200,
+  .hover\:bg-neutral-200:hover {
+    background-color: hsl(var(--b3));
+  }
+
+  // Lines
+  .border-neutral-200,
+  .border-neutral-300,
+  .border-gray-200,
+  .border-gray-300 {
+    border-color: hsl(var(--b3));
+  }
+
+  .border-neutral-400,
+  .border-gray-400 {
+    border-color: hsl(var(--bc) / 0.25);
+  }
+
+  // Ink
+  .text-gray-900,
+  .text-neutral-700,
+  .text-gray-700 {
+    color: hsl(var(--bc));
+  }
+
+  .text-gray-600,
+  .text-gray-500,
+  .text-neutral-500 {
+    color: hsl(var(--bc) / 0.7);
+  }
+
+  .text-gray-400,
+  .text-neutral-400 {
+    color: hsl(var(--bc) / 0.55);
+  }
+
+  // Keys: in dark mode the neutral key is gold, so its label takes the
+  // theme's dark ink instead of upstream's hardcoded white.
+  .base-button,
+  .btn-neutral:not(.btn-outline),
+  .btn-neutral:not(.btn-outline) .text-white,
+  .bg-neutral.text-white,
+  .bg-neutral .text-white {
+    color: hsl(var(--nc));
+  }
+
+  .btn-neutral.btn-outline {
+    color: hsl(var(--n));
+    border-color: hsl(var(--n));
+
+    &:hover {
+      color: hsl(var(--nc));
+    }
+  }
+
+  // Upstream's form controls are white by @apply; give them the page.
+  .base-input,
+  .base-textarea,
+  .base-select,
+  .white-button,
+  .base-checkbox,
+  .base-radio {
+    background-color: hsl(var(--b1));
+  }
+
+  // Chips drawn in the page ink (in dark mode the ink is light).
+  .bg-base-content.text-white,
+  .bg-base-content.text-purple-300 {
+    color: hsl(var(--b1));
+  }
+
+  // Native form controls and the signature pad's surroundings.
+  input,
+  textarea,
+  select {
+    color-scheme: dark;
+  }
+
+  // The document page is paper in both modes: field boxes, labels and handles
+  // drawn on it keep the light theme's colours. Every page container in
+  // DocuSeal (builder, signing form, submission view) is a size container.
+  page-container,
+  [style*='container-type: size'] {
+    --b1: 34.29 46.67% 97.06%;
+    --b2: 34.29 35% 92.16%;
+    --b3: 33 28.57% 86.27%;
+    --bc: 25 20% 11.76%;
+    --n: 25 20% 11.76%;
+    --nc: 34.29 46.67% 97.06%;
+    --p: 43.64 83.76% 61.37%;
+    --pc: 26.67 16.98% 10.39%;
+    color-scheme: light;
+    // Text colour is inherited as a computed value, so set it again here.
+    color: hsl(var(--bc));
+  }
+
+  // Images of document pages stay as they are: paper is white.
+  img.bg-white,
+  .bg-white > img {
+    background-color: #fff;
+  }
+}

@@ -1,13 +1,18 @@
-<div class="text-center px-2">
-  <% if local_assigns[:with_counter] %>
-    <% count = CompletedSubmitter.distinct.count(:submission_id) %>
-    <% if count > 1 %>
-      <%= t('count_documents_signed_with_html', count:) %>
-    <% else %>
-      <%= t('powered_by') %>
-    <% end %>
-  <% else %>
+<%# Typical Contracts footer.
+    - "Powered by DocuSeal" is the original attribution that LICENSE_ADDITIONAL_TERMS
+      (AGPL-3.0 section 7(b)) requires every interactive UI of this work to keep.
+    - "Source" offers this modified copy's source to everyone using it over the
+      network, as AGPL-3.0 section 13 requires. Do not remove either. %>
+<div class="typical-footer text-center px-2 text-sm text-base-content/70 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+  <span class="font-display font-semibold text-base-content"><%= Docuseal.app_name %></span>
+  <span aria-hidden="true">&middot;</span>
+  <span>
     <%= t('powered_by') %>
+    <a href="<%= Docuseal::PRODUCT_URL %><%= local_assigns[:link_path] %>" class="underline" target="_blank" rel="noopener"><%= Docuseal.product_name %></a> - <%= t('open_source_documents_software') %>
+  </span>
+  <span aria-hidden="true">&middot;</span>
+  <a href="<%= Docuseal::SOURCE_CODE_URL %>" class="underline" target="_blank" rel="noopener">Source</a>
+  <% if local_assigns.fetch(:with_toggle, true) %>
+    <%= render 'shared/typical_theme_toggle', class: 'ml-1' %>
   <% end %>
-  <a href="<%= Docuseal::PRODUCT_URL %><%= local_assigns[:link_path] %>" class="underline"><%= Docuseal.product_name %></a> - <%= t('open_source_documents_software') %>
 </div>

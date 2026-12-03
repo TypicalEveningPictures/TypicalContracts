@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="docuseal" lang="<%= I18n.locale %>">
+<html data-theme="<%= cookies[:tc_theme] == 'dark' ? 'typical-dark' : 'typical' %>" lang="<%= I18n.locale %>">
   <head>
     <%= render 'layouts/head_tags' %>
     <% if Docuseal.enable_pwa? %>
@@ -34,6 +34,10 @@
     <main class="max-w-6xl mx-auto px-4 md:px-2 mb-8">
       <%= yield %>
     </main>
+    <%# Typical Contracts: DocuSeal attribution (AGPL 7(b) terms) and Source link (AGPL 13) on every app page. %>
+    <footer class="max-w-6xl mx-auto px-4 md:px-2 pb-6">
+      <%= render 'shared/powered_by', with_toggle: false %>
+    </footer>
     <% if flash.present? %><%= render 'shared/flash' %><% end %>
     <%= render 'shared/body_scripts' %>
   </body>

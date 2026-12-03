@@ -1,0 +1,88 @@
+name: Typical Contracts image
+
+# Builds Typical Contracts (this DocuSeal fork) on GitHub's runners and pushes
+# it to GitHub's container registry. ServerPrime only pulls the image: never
+# build it there (a build on ServerPrime once took the production API down).
+#
+# The image is started and asked for /up before anything is pushed, so a
+# broken build never receives the tags ServerPrime pulls.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: ghcr.io/typicaleveningpictures/typical-contracts
+
+concurrency:
+  group: typical-contracts-image
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Work out the tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=,format=short
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: typical-contracts:candidate
+          cache-from: type=gha,scope=typical-contracts
+          cache-to: type=gha,mode=max,scope=typical-contracts
+
+      - name: Check it starts and answers /up
+        run: |
+          set -euo pipefail
+          docker run -d --name candidate -p 3000:3000 \
+            -e SECRET_KEY_BASE=ci-only-not-secret-0123456789abcdef0123456789abcdef \
+            typical-contracts:candidate
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/up >/dev/null; then
+              echo "up after ${i}s"
+              # The branded sign-in page must carry the DocuSeal attribution
+              # (AGPL 7(b) terms) and the Source link (AGPL 13).
+              page=$(curl -fsSL http://127.0.0.1:3000/)
+              echo "$page" | grep -q "Typical Contracts"
+              echo "$page" | grep -q "github.com/TypicalEveningPictures/TypicalContracts"
+              docker rm -f candidate >/dev/null
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs candidate | tail -100
+          exit 1
+
+      - name: Push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=typical-contracts

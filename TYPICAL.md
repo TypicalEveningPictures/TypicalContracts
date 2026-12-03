@@ -1,0 +1,41 @@
+# Typical Contracts
+
+Typical Contracts is Typical Evening Pictures' e-signature app: this repository,
+a fork of [DocuSeal](https://github.com/docusealco/docuseal) (AGPL-3.0 with the
+section 7(b) terms in `LICENSE_ADDITIONAL_TERMS`), branded for the studio.
+
+## What this fork changes
+
+Everything is a thin layer over upstream so `git merge upstream/master` stays easy.
+
+| Area | Files |
+| :--- | :--- |
+| Name, Source URL | `lib/docuseal.rb` (`APP_NAME`, `SOURCE_CODE_URL`, both overridable by env) |
+| Light and dark themes (TEP Golden Hour: gold leads, Josefin Sans + Karla) | `tailwind.config.js`, `tailwind.dynamic.config.js` |
+| Dark mode for upstream's hardcoded light colours; document pages stay paper | `app/javascript/typical/theme.scss` (imported by `application.scss`, `form.scss`) |
+| Appearance switch (system / light / dark, `tc_theme` cookie) | `public/typical/theme.js`, `app/views/shared/_typical_theme_*.html.erb`, layouts' `data-theme` |
+| Brand fonts, self-hosted (the CSP allows only this origin) | `public/typical/fonts.css`, `public/typical/fonts/` (OFL-1.1) |
+| Logo, favicons, titles | `app/views/shared/_logo.html.erb`, `app/javascript/template_builder/logo.vue`, `public/*.png`, `public/favicon.*`, `_meta`, `_head_tags`, `_title` |
+| Footer: attribution + Source link | `app/views/shared/_powered_by.html.erb`, `app/views/layouts/application.html.erb` |
+| Image build to GHCR | `.github/workflows/typical-image.yml` |
+
+## License duties (do not remove)
+
+- **AGPL-3.0 section 13**: everyone who uses this service over a network is
+  offered the source. The footer's **Source** link on every page points at
+  this public repository. Keep the repository public and keep the deployed
+  image built from what is pushed here.
+- **Section 7(b) additional terms**: the original **DocuSeal attribution**
+  ("Powered by DocuSeal") stays in every interactive UI.
+
+## Updating from upstream
+
+```bash
+git remote add upstream https://github.com/docusealco/docuseal.git   # once
+git fetch upstream && git merge upstream/master
+```
+
+Conflicts are usually in `tailwind.config.js`, `_powered_by.html.erb` or the
+layouts' `<html data-theme=...>` line. Push to `master`; the image workflow
+builds, starts it, checks `/up` and the attribution, then pushes
+`ghcr.io/typicaleveningpictures/typical-contracts:latest`.

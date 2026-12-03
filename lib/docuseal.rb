@@ -5,6 +5,13 @@ module Docuseal
   PRODUCT_EMAIL_URL = ENV.fetch('PRODUCT_EMAIL_URL', PRODUCT_URL)
   NEWSLETTER_URL = "#{PRODUCT_URL}/newsletters".freeze
   PRODUCT_NAME = 'DocuSeal'
+  # Typical Contracts: the name this deployment shows in its own UI. The
+  # original DocuSeal attribution (PRODUCT_NAME, PRODUCT_URL) stays in the
+  # interactive UI as LICENSE_ADDITIONAL_TERMS (AGPL-3.0 section 7(b)) requires.
+  APP_NAME = ENV.fetch('APP_NAME', 'Typical Contracts')
+  # Public source of this modified copy, offered to every user of the service
+  # as AGPL-3.0 section 13 requires. Override with SOURCE_CODE_URL if the fork moves.
+  SOURCE_CODE_URL = ENV.fetch('SOURCE_CODE_URL', 'https://github.com/TypicalEveningPictures/TypicalContracts')
   DEFAULT_APP_URL = ENV.fetch('APP_URL', 'http://localhost:3000')
   GITHUB_URL = 'https://github.com/docusealco/docuseal'
   DISCORD_URL = 'https://discord.gg/qygYCDGck9'
@@ -118,6 +125,10 @@ module Docuseal
 
   def product_name
     PRODUCT_NAME
+  end
+
+  def app_name
+    APP_NAME
   end
 
   def refresh_default_url_options!

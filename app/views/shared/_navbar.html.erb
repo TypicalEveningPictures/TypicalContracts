@@ -11,6 +11,7 @@
   </div>
   <% if signed_in? %>
     <div class="space-x-4 flex items-center">
+      <%= render 'shared/typical_theme_toggle' %>
       <% if Docuseal.demo? %>
         <a href="https://docuseal.com/sign_up" class="btn btn-neutral btn-sm btn-outline inline-flex items-center justify-center" style="height: 37px">
           <%= t('sign_up') %>
@@ -88,7 +89,8 @@
       </div>
     </div>
   <% else %>
-    <div class="flex space-x-2">
+    <div class="flex items-center space-x-2">
+      <%= render 'shared/typical_theme_toggle' %>
       <% if request.path != new_user_session_path && request.path != setup_index_path %>
         <%= link_to new_user_session_path({ lang: params[:lang] }.compact_blank), class: 'font-medium text-lg' do %>
           <span class="flex items-center justify-center space-x-1">

@@ -11,10 +11,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'base-100': '#faf7f5',
-        'base-200': '#efeae6',
-        'base-300': '#e7e2df',
-        'base-content': '#291334'
+        // Typical Contracts: follow the active daisyUI theme (light or dark)
+        'base-100': 'hsl(var(--b1) / <alpha-value>)',
+        'base-200': 'hsl(var(--b2) / <alpha-value>)',
+        'base-300': 'hsl(var(--b3) / <alpha-value>)',
+        'base-content': 'hsl(var(--bc) / <alpha-value>)'
       }
     }
   }
