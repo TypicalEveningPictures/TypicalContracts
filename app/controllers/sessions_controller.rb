@@ -12,7 +12,7 @@ class SessionsController < Devise::SessionsController
   # Typical Contracts: there is no password sign-in. Both the sign-in page and
   # a posted password form go to the Hub login instead (TepAuthController).
   # Prepended so it runs before Devise's own filters and Warden's password check.
-  prepend_before_action :redirect_to_hub_login, only: %i[new create]
+  prepend_before_action :redirect_to_hub_login, only: %i[new create] # rubocop:disable Rails/LexicallyScopedActionFilter
 
   def create
     email = sign_in_params[:email].to_s.downcase
