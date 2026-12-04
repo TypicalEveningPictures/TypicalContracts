@@ -9,7 +9,15 @@ class SessionsController < Devise::SessionsController
 
   around_action :with_browser_locale
 
+  # Typical Contracts: there is no password sign-in. Both the sign-in page and
+  # a posted password form go to the Hub login instead (TepAuthController).
+  def new
+    redirect_to tep_auth_start_path(redir: params[:redir].presence)
+  end
+
   def create
+    return redirect_to(tep_auth_start_path) if TYPICAL_HUB_LOGIN_ONLY
+
     email = sign_in_params[:email].to_s.downcase
 
     if Docuseal.multitenant? && !User.exists?(email:)
@@ -41,6 +49,14 @@ class SessionsController < Devise::SessionsController
   end
 
   private
+
+  # Signing in here is only through the Hub login, so a password post is refused.
+  TYPICAL_HUB_LOGIN_ONLY = true
+
+  # A page of its own: the home page would sign a Hub-signed-in person straight back in.
+  def after_sign_out_path_for(_)
+    tep_auth_signed_out_path
+  end
 
   def after_sign_in_path_for(...)
     if params[:redir].present?

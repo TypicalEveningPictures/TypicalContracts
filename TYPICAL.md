@@ -16,8 +16,10 @@ Everything is a thin layer over upstream so `git merge upstream/master` stays ea
 | Appearance switch (system / light / dark, `tc_theme` cookie) | `public/typical/theme.js`, `app/views/shared/_typical_theme_*.html.erb`, layouts' `data-theme` |
 | Brand fonts, self-hosted (the CSP allows only this origin) | `public/typical/fonts.css`, `public/typical/fonts/` (OFL-1.1) |
 | Logo, favicons, titles | `app/views/shared/_logo.html.erb`, `app/javascript/template_builder/logo.vue`, `public/*.png`, `public/favicon.*`, `_meta`, `_head_tags`, `_title` |
-| Footer: attribution + Source link | `app/views/shared/_powered_by.html.erb`, `app/views/layouts/application.html.erb` |
+| Footer: attribution + Source link, once per page | `app/views/shared/_powered_by.html.erb`, `app/views/layouts/application.html.erb` |
 | Image build to GHCR | `.github/workflows/typical-image.yml` |
+| Sign-in through the Hub login only (code flow + PKCE as `tep-default`, `contracts` Hub app grant checked, users created on first sign-in). No landing page, no password sign-in, reset or change | `app/controllers/tep_auth_controller.rb`, `app/views/tep_auth/`, `config/routes.rb` (`/auth/*`), `sessions_controller.rb`, `passwords_controller.rb`, `dashboard_controller.rb`, `profile/index.html.erb`, `spec/requests/tep_auth_spec.rb` (replaces `spec/system/sign_in_spec.rb`) |
+| Logo T drawn from Josefin Sans Bold (the TEP title font); the same mark is the favicon | `_logo.html.erb`, `logo.vue`, `public/favicon.*`, `public/*icon*.png` |
 
 ## License duties (do not remove)
 

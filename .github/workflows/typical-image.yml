@@ -69,6 +69,10 @@ jobs:
               page=$(curl -fsSL http://127.0.0.1:3000/)
               echo "$page" | grep -q "Typical Contracts"
               echo "$page" | grep -q "github.com/TypicalEveningPictures/TypicalContracts"
+              # The Hub-login signed-out page renders, with the footer exactly once.
+              out=$(curl -fsSL http://127.0.0.1:3000/auth/signed_out)
+              [ "$(echo "$out" | grep -c 'class="typical-footer')" = 1 ]
+              echo "$out" | grep -q "Powered by"
               docker rm -f candidate >/dev/null
               exit 0
             fi

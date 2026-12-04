@@ -1,15 +1,14 @@
-<%# Typical Contracts mark: the Typical Evening Pictures clapper band over a gold T
-    (from tep-hub apps/craft/tep-shell/assets/typical-favicon.svg, MIT OR Apache-2.0). %>
+<%# Typical Contracts mark: the Typical Evening Pictures clapper band over a gold T drawn from the TEP title font (Josefin Sans Bold, OFL)
+    (clapper from tep-hub apps/craft/tep-shell/assets/typical-favicon.svg, MIT OR Apache-2.0). %>
 <svg class="<%= local_assigns[:class] %>" height="<%= local_assigns.fetch(:height, '37') %>" width="<%= local_assigns.fetch(:width, '37') %>" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="<%= Docuseal.app_name %>">
   <defs>
-    <clipPath id="typical-logo-tile"><rect width="64" height="64" rx="14" /></clipPath>
+    <mask id="typical-logo-tile"><rect width="64" height="64" rx="14" fill="#fff" /></mask>
   </defs>
-  <g clip-path="url(#typical-logo-tile)">
+  <g mask="url(#typical-logo-tile)">
     <rect width="64" height="64" fill="#14110f" />
     <rect y="6" width="64" height="14" fill="#ece8e3" />
     <path fill="#14110f" d="M-4 20 L6 6 H16 L6 20Z M14 20 L24 6 H34 L24 20Z M32 20 L42 6 H52 L42 20Z M50 20 L60 6 H70 L60 20Z" />
-    <rect x="16" y="27" width="32" height="8" rx="2" fill="#efc24a" />
-    <rect x="28" y="27" width="8" height="28" rx="2" fill="#efc24a" />
+    <path fill="#efc24a" d="M21.22 25H42.78V31.09H35V57H28.7V31.09H21.22Z" />
   </g>
   <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#ece8e3" stroke-opacity="0.22" stroke-width="1.5" />
 </svg>

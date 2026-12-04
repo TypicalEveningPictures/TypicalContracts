@@ -6,6 +6,9 @@ class PasswordsController < Devise::PasswordsController
 
   around_action :with_browser_locale
 
+  # Typical Contracts: no passwords of its own (Hub login only), so nothing to reset.
+  before_action { redirect_to tep_auth_start_path }
+
   class Current < ActiveSupport::CurrentAttributes
     attribute :user
   end

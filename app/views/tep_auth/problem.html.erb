@@ -1,0 +1,15 @@
+<%# Typical Contracts: shown when a Hub-login sign-in cannot finish. %>
+<div class="min-h-screen flex flex-col items-center justify-center px-4 gap-8">
+  <div class="max-w-md text-center space-y-4">
+    <div class="flex justify-center"><%= render 'shared/logo', width: '56px', height: '56px' %></div>
+    <h1 class="font-display text-2xl font-semibold"><%= @title %></h1>
+    <p class="text-base-content/70"><%= @message %></p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <% if @retry %>
+        <a href="<%= tep_auth_start_path %>" class="base-button">Sign in again</a>
+      <% end %>
+      <a href="<%= @hub_url %>" class="white-button">Back to the Hub</a>
+    </div>
+  </div>
+  <%= render 'shared/powered_by' %>
+</div>

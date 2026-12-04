@@ -11,6 +11,11 @@ Rails.application.routes.draw do
 
   root 'dashboard#index'
 
+  # Typical Contracts: sign-in through the Hub login (see TepAuthController).
+  get 'auth/start', to: 'tep_auth#start', as: :tep_auth_start
+  get 'auth/callback', to: 'tep_auth#callback', as: :tep_auth_callback
+  get 'auth/signed_out', to: 'tep_auth#signed_out', as: :tep_auth_signed_out
+
   get 'up' => 'rails/health#show'
   get 'manifest' => 'pwa#manifest'
 

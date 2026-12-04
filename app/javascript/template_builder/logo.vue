@@ -1,5 +1,5 @@
 <template>
-  <!-- Typical Contracts mark: clapper band over a gold T (Typical Evening Pictures). -->
+  <!-- Typical Contracts mark: clapper band over a gold T in the TEP title font (Josefin Sans Bold). -->
   <svg
     height="40"
     width="40"
@@ -24,21 +24,9 @@
       fill="#14110f"
       d="M0 20 L6 6 H16 L6 20Z M14 20 L24 6 H34 L24 20Z M32 20 L42 6 H52 L42 20Z M50 20 L60 6 H64 V11 L60 20Z"
     />
-    <rect
-      x="16"
-      y="27"
-      width="32"
-      height="8"
-      rx="2"
+    <path
       fill="#efc24a"
-    />
-    <rect
-      x="28"
-      y="27"
-      width="8"
-      height="28"
-      rx="2"
-      fill="#efc24a"
+      d="M21.22 25H42.78V31.09H35V57H28.7V31.09H21.22Z"
     />
     <rect
       x="0.75"

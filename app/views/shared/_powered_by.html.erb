@@ -2,7 +2,10 @@
     - "Powered by DocuSeal" is the original attribution that LICENSE_ADDITIONAL_TERMS
       (AGPL-3.0 section 7(b)) requires every interactive UI of this work to keep.
     - "Source" offers this modified copy's source to everyone using it over the
-      network, as AGPL-3.0 section 13 requires. Do not remove either. %>
+      network, as AGPL-3.0 section 13 requires. Do not remove either.
+    Rendered at most once per page: a view that renders it stops the layout's copy. %>
+<% unless @typical_footer_rendered %>
+<% @typical_footer_rendered = true %>
 <div class="typical-footer text-center px-2 text-sm text-base-content/70 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
   <span class="font-display font-semibold text-base-content"><%= Docuseal.app_name %></span>
   <span aria-hidden="true">&middot;</span>
@@ -16,3 +19,4 @@
     <%= render 'shared/typical_theme_toggle', class: 'ml-1' %>
   <% end %>
 </div>
+<% end %>

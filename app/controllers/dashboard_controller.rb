@@ -39,6 +39,7 @@ class DashboardController < ApplicationController
   def maybe_render_landing
     return if signed_in?
 
-    render 'pages/landing'
+    # Typical Contracts: no landing page. Signed-out visitors go to the Hub login.
+    redirect_to tep_auth_start_path
   end
 end
