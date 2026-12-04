@@ -27,6 +27,6 @@ RSpec.describe 'Profile Settings' do
     expect(page).not_to have_content('Console')
     expect(page).not_to have_content('Test mode')
     expect(page).not_to have_content('Upgrade')
-    expect(page).not_to have_link(href: /discord|chatgpt|docuseal\.com\/(sign_up|pricing)/)
+    expect(page).not_to have_link(href: %r{discord|chatgpt|docuseal\.com/(sign_up|pricing)})
   end
 end

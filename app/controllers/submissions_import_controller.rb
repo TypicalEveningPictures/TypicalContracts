@@ -25,6 +25,8 @@ class SubmissionsImportController < ApplicationController
       params: { 'send_email' => params[:send_email] == '1', 'send_completed_email' => true }
     )
 
+    raise Submissions::CreateFromSubmitters::BaseError, 'No requests could be made from the list.' if submissions.blank?
+
     WebhookUrls.enqueue_events(submissions, 'submission.created')
     Submissions.send_signature_requests(submissions, delay: 1)
     SearchEntries.enqueue_reindex(submissions)

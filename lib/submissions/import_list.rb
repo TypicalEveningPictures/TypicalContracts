@@ -41,7 +41,8 @@ module Submissions
         submitters = roles.filter_map { |role| build_submitter(template, role, row, single: roles.one?) }
 
         if submitters.any? { |s| s[:email].present? }
-          submissions_attrs << { submitters: }
+          # Indifferent keys: Submissions.create_from_submitters reads both 'email' and :submitters.
+          submissions_attrs << { submitters: }.with_indifferent_access
         else
           skipped += 1
         end
@@ -91,10 +92,10 @@ module Submissions
         values[field['name']] = value if value.present?
       end
 
-      attrs = { uuid: role['uuid'], email: lookup.call('email'), name: lookup.call('name'),
+      attrs = { email: lookup.call('email'), name: lookup.call('name'),
                 phone: lookup.call('phone'), values: }.compact_blank
 
-      attrs.except(:uuid).present? ? attrs.merge(uuid: role['uuid']) : nil
+      attrs.present? ? attrs.merge(uuid: role['uuid']).with_indifferent_access : nil
     end
   end
 end

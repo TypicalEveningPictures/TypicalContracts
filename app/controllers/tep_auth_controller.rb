@@ -17,13 +17,9 @@ class TepAuthController < ApplicationController
   skip_before_action :maybe_redirect_to_setup
   skip_authorization_check
 
-  LOGIN_URL = ENV.fetch('TEP_LOGIN_URL', 'https://login.typicaleveningpictures.com')
-  CLIENT_ID = ENV.fetch('TEP_CLIENT_ID', 'tep-default')
-  HUB_APP = ENV.fetch('TEP_HUB_APP', 'contracts')
-  HUB_URL = 'https://hub.typicaleveningpictures.com'
-
-  # Raised for any failure talking to the login server.
-  class LoginError < StandardError; end
+  LOGIN_URL = TepLogin::URL
+  CLIENT_ID = TepLogin::CLIENT_ID
+  HUB_URL = TepLogin::HUB_URL
 
   # GET /auth/start: send the browser to the Hub login.
   def start
@@ -62,13 +58,13 @@ class TepAuthController < ApplicationController
 
     return render_problem('Your account has no email', 'Ask an admin to add one to your Hub account.') if email.blank?
 
-    unless hub_access?(token['access_token'].to_s)
+    unless TepLogin.hub_access?(token['access_token'].to_s)
       return render_problem("You don't have Typical Contracts yet",
                             'Ask an admin to give you the app in Permissions on the Hub, then try again.',
                             status: :forbidden, can_retry: false)
     end
 
-    user = find_or_create_user(email, profile['name'].to_s)
+    user = TypicalUsers.find_or_create(email, profile['name'].to_s)
 
     unless user.active_for_authentication?
       return render_problem('Your Typical Contracts user is switched off',
@@ -78,7 +74,7 @@ class TepAuthController < ApplicationController
     stop_impersonating_user
     sign_in(user)
     redirect_to pending['redir'].presence || root_path
-  rescue LoginError => e
+  rescue TepLogin::Error => e
     Rails.logger.error("[tep_auth] #{e.message}")
     render_problem('The Hub login did not answer', 'Try again in a minute.', status: :bad_gateway)
   end
@@ -112,58 +108,10 @@ class TepAuthController < ApplicationController
       code_verifier: verifier
     }
 
-    data = login_request(Net::HTTP::Post, '/api/sso/token', body:)
-    raise LoginError, 'token response had no access_token' if data['access_token'].blank?
+    data = TepLogin.request(Net::HTTP::Post, '/api/sso/token', body:)
+    raise TepLogin::Error, 'token response had no access_token' if data['access_token'].blank?
 
     data
-  end
-
-  def hub_access?(access_token)
-    data = login_request(Net::HTTP::Get, "/api/sso/permissions?app=#{CGI.escape(HUB_APP)}", bearer: access_token)
-    data['hasAccess'] == true
-  end
-
-  # One JSON request to the login server. Raises LoginError on anything but 2xx.
-  def login_request(klass, path, body: nil, bearer: nil)
-    uri = URI.join(LOGIN_URL, path)
-    req = klass.new(uri)
-    req['Accept'] = 'application/json'
-    req['Authorization'] = "Bearer #{bearer}" if bearer
-
-    if body
-      req['Content-Type'] = 'application/json'
-      req.body = body.to_json
-    end
-
-    res = Net::HTTP.start(uri.host, uri.port,
-                          use_ssl: uri.scheme == 'https', open_timeout: 5, read_timeout: 10) do |http|
-      http.request(req)
-    end
-
-    raise LoginError, "#{path.split('?').first} answered #{res.code}" unless res.is_a?(Net::HTTPSuccess)
-
-    JSON.parse(res.body.presence || '{}')
-  rescue JSON::ParserError, SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError => e
-    raise LoginError, "#{path.split('?').first}: #{e.class}"
-  end
-
-  def find_or_create_user(email, name)
-    first_name, last_name = name.strip.split(/\s+/, 2)
-    user = User.where('LOWER(email) = ?', email).first
-
-    if user
-      # The Hub owns the name: keep it in step on every sign-in.
-      user.update!(first_name: first_name.to_s, last_name: last_name.to_s) if first_name.present?
-
-      return user
-    end
-
-    account = Account.order(:id).first
-
-    account.users.create!(email:, first_name: first_name.to_s, last_name: last_name.to_s,
-                          role: User::ADMIN_ROLE,
-                          # Never used to sign in: there is no password form. Devise needs one.
-                          password: SecureRandom.base58(40))
   end
 
   def render_problem(title, message, status: :unprocessable_content, can_retry: true)

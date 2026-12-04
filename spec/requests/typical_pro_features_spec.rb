@@ -48,7 +48,7 @@ RSpec.describe 'Typical Contracts features' do
     end
 
     it 'creates one request per row, matched by recipient name' do
-      roles = template.submitters.map { |s| s['name'] }
+      roles = template.submitters.pluck('name')
       header = roles.flat_map { |r| ["#{r} Email", "#{r} Name"] }.join(',')
       rows = Array.new(2) { |i| roles.flat_map { |r| ["#{r.parameterize}#{i}@example.com", "#{r} #{i}"] }.join(',') }
 

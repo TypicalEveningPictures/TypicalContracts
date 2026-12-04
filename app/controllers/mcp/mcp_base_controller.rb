@@ -56,6 +56,9 @@ module Mcp
 
     def verify_mcp_enabled!
       return if Docuseal.multitenant?
+      # A Hub token (the Glow MCP forwarding a person's own login) needs no
+      # Contracts-side switch: the Hub grant is the permission.
+      return if @hub_token_user
 
       return if AccountConfig.exists?(account_id: current_user.account_id,
                                       key: AccountConfig::ENABLE_MCP_KEY,
@@ -65,7 +68,18 @@ module Mcp
     end
 
     def current_user
-      @current_user ||= user_from_api_key
+      @current_user ||= user_from_api_key || user_from_hub_token
+    end
+
+    # Typical Contracts: see TypicalHubTokens.
+    def user_from_hub_token
+      token = request.headers['Authorization'].to_s[/\ABearer\s+(.+)\z/, 1]
+
+      @hub_token_user = TypicalHubTokens.user_for(token)
+    rescue TepLogin::Error => e
+      Rails.logger.error("[mcp] Hub login did not answer: #{e.message}")
+
+      nil
     end
 
     def user_from_api_key
