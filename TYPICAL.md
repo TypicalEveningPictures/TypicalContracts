@@ -4,6 +4,14 @@ Typical Contracts is Typical Evening Pictures' e-signature app: this repository,
 a fork of [DocuSeal](https://github.com/docusealco/docuseal) (AGPL-3.0 with the
 section 7(b) terms in `LICENSE_ADDITIONAL_TERMS`), branded for the studio.
 
+## Where to change it
+
+Development happens in the Hub monorepo, `TypicalEveningPictures/tep-hub`, in
+`services/contracts/`. Every push there that touches it is copied onto this
+repository's `master` (tep-hub's `contracts-mirror.yml`), which runs CI here and
+then builds the image. Do not commit here directly: the next copy replaces it.
+The one exception is merging upstream (below).
+
 ## What this fork changes
 
 Everything is a thin layer over upstream so `git merge upstream/master` stays easy.
@@ -35,10 +43,17 @@ Everything is a thin layer over upstream so `git merge upstream/master` stays ea
 
 ## Updating from upstream
 
+Merge here, so DocuSeal's history stays in this repository, then bring the
+result into tep-hub in the same sitting:
+
 ```bash
 git remote add upstream https://github.com/docusealco/docuseal.git   # once
-git fetch upstream && git merge upstream/master
+git fetch upstream && git merge upstream/master && git push origin master
+# then, in tep-hub:
+rsync -a --delete --exclude /.git <this checkout>/ services/contracts/
 ```
+
+tep-hub's next copy then finds nothing to change.
 
 Conflicts are usually in `tailwind.config.js`, `_powered_by.html.erb` or the
 layouts' `<html data-theme=...>` line. Push to `master`; the image workflow
