@@ -11,38 +11,22 @@ RSpec.describe 'Profile Settings' do
     visit settings_profile_index_path
   end
 
-  it 'shows the profile settings page' do
+  it 'shows the name and email from the Hub, read only' do
     expect(page).to have_content('Profile')
-    expect(page).to have_field('user[email]', with: user.email)
-    expect(page).to have_field('user[first_name]', with: user.first_name)
-    expect(page).to have_field('user[last_name]', with: user.last_name)
+    expect(page).to have_content(user.email)
+    expect(page).to have_content(user.full_name)
+    expect(page).to have_content('Your name and email come from your Hub account')
 
-    # Hub login only: no password of its own to change.
-    expect(page).not_to have_content('Change Password')
+    expect(page).not_to have_field('user[email]')
     expect(page).not_to have_field('user[password]')
+    expect(page).not_to have_content('Two-Factor Authentication')
   end
 
-  context 'when changes contact information' do
-    it 'updates first name, last name and email' do
-      fill_in 'First name', with: 'Devid'
-      fill_in 'Last name', with: 'Beckham'
-      fill_in 'Email', with: 'david.beckham@example.com'
-
-      all(:button, 'Update')[0].click
-
-      user.reload
-
-      expect(user.first_name).to eq('Devid')
-      expect(user.last_name).to eq('Beckham')
-      expect(user.email).to eq('david.beckham@example.com')
-    end
-
-    it 'does not update if email is invalid' do
-      fill_in 'Email', with: 'devid+test@example'
-
-      all(:button, 'Update')[0].click
-
-      expect(page).to have_content('Email is invalid')
-    end
+  it 'shows no DocuSeal plans, console, test mode or support links' do
+    expect(page).not_to have_content('Plans')
+    expect(page).not_to have_content('Console')
+    expect(page).not_to have_content('Test mode')
+    expect(page).not_to have_content('Upgrade')
+    expect(page).not_to have_link(href: /discord|chatgpt|docuseal\.com\/(sign_up|pricing)/)
   end
 end

@@ -12,6 +12,8 @@ class ApplicationController < ActionController::Base
   before_action :sign_in_for_demo, if: -> { Docuseal.demo? }
   before_action :maybe_redirect_to_setup, unless: :signed_in?
   before_action :authenticate_user!, unless: :devise_controller?
+  # Typical Contracts has no test mode: leave one an older session is still in.
+  before_action :leave_test_mode, if: -> { request.session[:impersonated_user_id].present? }
 
   before_action :set_csp, if: lambda {
     request.get? && !request.headers['HTTP_X_TURBO_REQUEST_ID'] && !turbo_infinite_scroll?
@@ -48,6 +50,10 @@ class ApplicationController < ActionController::Base
 
   def default_url_options
     Docuseal.default_url_options
+  end
+
+  def leave_test_mode
+    stop_impersonating_user
   end
 
   def impersonate_user(user)

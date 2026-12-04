@@ -46,7 +46,7 @@ export default class extends HTMLElement {
         this.textarea.parentNode.append(bulkMessage)
       }
 
-      bulkMessage.innerHTML = '<a class="link" data-turbo="false" href="/upgrade">Upgrade</a> to bulk send multiple recipients'
+      bulkMessage.textContent = 'Use Upload list to send to many recipients at once'
     }
   }
 

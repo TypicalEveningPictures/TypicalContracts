@@ -1,1 +1,19 @@
-<%= render 'logo_placeholder' %>
+<%# Typical Contracts: company logo, shown on the pages people sign on. %>
+<% logo_path = AccountLogos.path(current_account) %>
+<p class="mb-4"><%= t('display_your_company_name_and_logo_when_signing_documents') %></p>
+<% if logo_path %>
+  <div class="flex items-center justify-between gap-4 mb-4 p-4 border border-base-300 rounded-xl">
+    <img src="<%= logo_path %>" alt="<%= current_account.name %>" class="max-h-16 max-w-[60%] object-contain">
+    <%= button_to t('remove'), settings_logo_path, method: :delete, class: 'link', data: { turbo_confirm: t('are_you_sure_') } %>
+  </div>
+<% end %>
+<%= form_with url: settings_logo_path, method: :patch, multipart: true, html: { class: 'space-y-4' } do |f| %>
+  <div class="form-control">
+    <%= f.label :file, logo_path ? 'Replace logo' : 'Upload logo', class: 'label' %>
+    <%= f.file_field :file, accept: AccountLogos::CONTENT_TYPES.join(','), required: true, class: 'file-input file-input-bordered w-full' %>
+    <span class="label-text-alt mt-1 opacity-70">PNG, JPEG or WebP, up to 5 MB.</span>
+  </div>
+  <div class="form-control">
+    <%= f.button button_title(title: t('save'), disabled_with: t('saving')), class: 'base-button' %>
+  </div>
+<% end %>

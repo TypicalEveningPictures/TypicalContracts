@@ -1,4 +1,12 @@
-<a href="<%= root_path %>" class="mx-auto text-2xl md:text-3xl font-bold items-center flex space-x-3">
-  <%= render 'shared/logo', class: 'w-9 h-9 md:w-12 md:h-12' %>
-  <span class="font-display"><%= Docuseal.app_name %></span>
-</a>
+<% brand_account = @submitter&.account %>
+<% brand_logo_path = AccountLogos.path(brand_account) %>
+<% if brand_logo_path %>
+  <div class="mx-auto text-2xl md:text-3xl font-bold items-center flex">
+    <%= render 'shared/account_brand', account: brand_account, logo_path: brand_logo_path, img_class: 'h-9 md:h-12 max-w-[200px]' %>
+  </div>
+<% else %>
+  <a href="<%= root_path %>" class="mx-auto text-2xl md:text-3xl font-bold items-center flex space-x-3">
+    <%= render 'shared/logo', class: 'w-9 h-9 md:w-12 md:h-12' %>
+    <span class="font-display"><%= Docuseal.app_name %></span>
+  </a>
+<% end %>

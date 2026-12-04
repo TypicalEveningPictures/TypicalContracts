@@ -45,6 +45,38 @@ class SubmitterMailer < ApplicationMailer
     end
   end
 
+  # Typical Contracts: the automatic reminder (DocuSeal sells this as Pro).
+  # Same layout as the invitation; the words come from the template's own
+  # reminder email, then the account's, then the invitation default.
+  def invitation_reminder_email(submitter)
+    @current_account = submitter.submission.account
+    @submitter = submitter
+
+    @email_config = AccountConfigs.find_for_account(@current_account,
+                                                    AccountConfig::SUBMITTER_INVITATION_REMINDER_EMAIL_KEY)
+
+    @body = @submitter.template&.preferences&.dig('invitation_reminder_email_body').presence
+    @body ||= fetch_config_email_body(@email_config, @submitter)
+
+    subject = @submitter.template&.preferences&.dig('invitation_reminder_email_subject').presence
+
+    assign_message_metadata('submitter_invitation_reminder', @submitter)
+
+    reply_to = build_submitter_reply_to(@submitter, email_config: @email_config)
+
+    maybe_set_custom_domain(@submitter)
+
+    I18n.with_locale(@current_account.locale) do
+      mail(
+        to: @submitter.friendly_name,
+        from: from_address_for_submitter(submitter),
+        subject: build_invite_subject(subject, @email_config, submitter),
+        reply_to:,
+        template_name: 'invitation_email'
+      )
+    end
+  end
+
   def invitation_view_email(submitter)
     @current_account = submitter.submission.account
     @submitter = submitter

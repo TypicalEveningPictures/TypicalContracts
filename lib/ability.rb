@@ -24,5 +24,14 @@ class Ability
     can :manage, WebhookUrl, account_id: user.account_id
 
     can :manage, :mcp
+
+    # Typical Contracts: features DocuSeal sells as Pro. Each one is built in
+    # this fork (or already worked here and was only switched off).
+    can :manage, :resend_all
+    can :manage, :download_users
+    can :manage, :reply_to
+    can :manage, :email_reminders
+    can :manage, :custom_logo
+    can :manage, :bulk_send
   end
 end

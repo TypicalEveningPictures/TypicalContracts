@@ -75,6 +75,7 @@ class TepAuthController < ApplicationController
                             'Ask an admin to turn it back on.', status: :forbidden, can_retry: false)
     end
 
+    stop_impersonating_user
     sign_in(user)
     redirect_to pending['redir'].presence || root_path
   rescue LoginError => e
@@ -147,11 +148,17 @@ class TepAuthController < ApplicationController
   end
 
   def find_or_create_user(email, name)
+    first_name, last_name = name.strip.split(/\s+/, 2)
     user = User.where('LOWER(email) = ?', email).first
-    return user if user
+
+    if user
+      # The Hub owns the name: keep it in step on every sign-in.
+      user.update!(first_name: first_name.to_s, last_name: last_name.to_s) if first_name.present?
+
+      return user
+    end
 
     account = Account.order(:id).first
-    first_name, last_name = name.strip.split(/\s+/, 2)
 
     account.users.create!(email:, first_name: first_name.to_s, last_name: last_name.to_s,
                           role: User::ADMIN_ROLE,

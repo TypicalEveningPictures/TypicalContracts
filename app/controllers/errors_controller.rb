@@ -2,7 +2,7 @@
 
 class ErrorsController < ActionController::Base
   ENTERPRISE_FEATURE_MESSAGE =
-    'This feature is available in Pro Edition: https://www.docuseal.com/pricing'
+    'This endpoint is not available in Typical Contracts.'
 
   ENTERPRISE_PATHS = [
     '/submissions/html',

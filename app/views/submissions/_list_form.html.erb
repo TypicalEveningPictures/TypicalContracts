@@ -1,1 +1,24 @@
-<%= render 'submissions/bulk_send_placeholder' %>
+<%# Typical Contracts: bulk send from a CSV (Submissions::ImportList). %>
+<% roles = Submissions::ImportList.recipients(template) %>
+<%= form_with url: template_submissions_import_index_path(template), method: :post, multipart: true, data: { turbo_frame: :_top }, html: { class: 'space-y-4' } do |f| %>
+  <p>Upload a CSV with one row per request. Every row is sent as its own copy of this template.</p>
+  <div class="text-sm bg-base-200 rounded-xl p-3 space-y-1">
+    <p class="font-semibold">Columns</p>
+    <% if roles.one? %>
+      <p><code>email</code>, <code>name</code> (optional), and any field name to pre-fill it.</p>
+    <% else %>
+      <p>For each recipient: <%= safe_join(roles.map { |r| tag.code("#{r['name']} Email") }, ', ') %>, plus <code>&lt;Recipient&gt; Name</code> and <code>&lt;Recipient&gt; &lt;Field name&gt;</code> to pre-fill.</p>
+    <% end %>
+    <p>Saving from Excel or Numbers: choose CSV as the format.</p>
+  </div>
+  <div class="form-control">
+    <%= f.file_field :file, accept: '.csv,text/csv', required: true, class: 'file-input file-input-bordered w-full' %>
+  </div>
+  <label class="flex items-center gap-2 cursor-pointer">
+    <%= f.check_box :send_email, { checked: local_assigns[:can_send_emails] != false, class: 'base-checkbox' }, '1', '0' %>
+    <span><%= t('send_emails') %></span>
+  </label>
+  <div class="form-control">
+    <%= f.button button_title(title: t('submit'), disabled_with: t('submitting')), class: 'base-button' %>
+  </div>
+<% end %>
