@@ -134,7 +134,8 @@ class TepAuthController < ApplicationController
       req.body = body.to_json
     end
 
-    res = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: 5, read_timeout: 10) do |http|
+    res = Net::HTTP.start(uri.host, uri.port,
+                          use_ssl: uri.scheme == 'https', open_timeout: 5, read_timeout: 10) do |http|
       http.request(req)
     end
 

@@ -57,8 +57,10 @@ RSpec.describe 'Hub login' do
     callback_with(state:)
 
     expect(response).to redirect_to('/settings/profile')
-    expect(WebMock).to have_requested(:post, "#{login}/api/sso/token")
-      .with { |req| JSON.parse(req.body)['code_verifier'].present? }
+    verifier_sent = a_request(:post, "#{login}/api/sso/token").with do |req|
+      JSON.parse(req.body)['code_verifier'].present?
+    end
+    expect(verifier_sent).to have_been_made
     get root_path
     expect(response).to have_http_status(:ok)
   end
@@ -80,7 +82,7 @@ RSpec.describe 'Hub login' do
     callback_with(state:)
 
     expect(response).to have_http_status(:forbidden)
-    expect(response.body).to include("You don't have Typical Contracts yet")
+    expect(response.body).to include(ERB::Util.html_escape("You don't have Typical Contracts yet"))
   end
 
   it 'refuses a callback whose state does not match' do
