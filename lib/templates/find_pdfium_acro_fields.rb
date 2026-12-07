@@ -6,7 +6,7 @@ module Templates
     SKIP_FIELD_TYPES = %i[unknown pushbutton].freeze
     TEXT_OPERATOR_REGEXP = /\bT[jJ]\b/
 
-    FIELD_NAME_REGEXP = /\A(?=.*\p{L})[\p{L}\d\s-]+\z/
+    FIELD_NAME_REGEXP = /\A(?:\[[\p{L}\d\s-]{1,60}\]\s*)?(?=.*\p{L})[\p{L}\d\s-]+\z/
     SKIP_FIELD_DESCRIPTION = %w[undefined].freeze
     SELECT_PLACEHOLDER_REGEXP = /\b(
       Select      |

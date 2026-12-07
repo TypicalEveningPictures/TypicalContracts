@@ -176,9 +176,61 @@ module Templates
 
         next [] if pdf_fields.blank?
 
-        pdf_fields.each { |f| f['submitter_uuid'] = template.submitters.first['uuid'] }
+        assign_field_roles(template, pdf_fields)
 
         pdf_fields
+      end
+    end
+
+    # Typical Contracts: a PDF form field named "[Role] Field name" goes to the
+    # signing role "Role" (created when the template has no such role yet) and
+    # is saved as "Field name". Untagged fields go to the first role, as before.
+    # When every field is tagged and the template still has only its default
+    # role, the roles become exactly the tagged ones, in the order they first
+    # appear, so no unused default role is left behind.
+    ROLE_TAG_REGEXP = /\A\[(?<role>[^\]]{1,60})\]\s*(?<name>.*)\z/m
+
+    def assign_field_roles(template, pdf_fields)
+      submitters = template.submitters.map { |s| s.to_h.stringify_keys }
+      tagged = pdf_fields.map { |f| f['name'].to_s.match(ROLE_TAG_REGEXP) }
+
+      only_default_role = submitters.size == 1 && submitters.first['name'].to_s == I18n.t(:first_party)
+
+      submitters = [] if only_default_role && tagged.any? && tagged.all?
+
+      pdf_fields.zip(tagged).each do |field, match|
+        if match
+          role = match[:role].strip
+          submitter = submitters.find { |s| s['name'].to_s.casecmp?(role) }
+          submitter ||= { 'name' => role, 'uuid' => SecureRandom.uuid }.tap { |s| submitters << s }
+
+          field['name'] = match[:name].strip
+          field['submitter_uuid'] = submitter['uuid']
+
+          apply_tagged_field_type(field)
+        else
+          field['submitter_uuid'] = submitters.first['uuid']
+        end
+      end
+
+      template.submitters = submitters
+    end
+
+    # A tagged text field named "Signature" becomes a signature field and one
+    # named "Date signed" is stamped with the signing date. Other tagged text
+    # fields hold multi-line values, so they are top-aligned at 10 pt.
+    def apply_tagged_field_type(field)
+      return unless field['type'] == 'text'
+
+      case field['name']
+      when /\Asignature\z/i
+        field['type'] = 'signature'
+        field.delete('preferences')
+      when /\Adate signed\z/i
+        field['type'] = 'datenow'
+        field.delete('preferences')
+      else
+        field['preferences'] = (field['preferences'] || {}).merge('valign' => 'top', 'font_size' => 10)
       end
     end
 
