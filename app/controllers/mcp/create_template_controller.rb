@@ -39,6 +39,8 @@ module Mcp
       }
     }.freeze
 
+    MAX_FILE_BYTES = 20.megabytes
+
     class FileError < StandardError; end
 
     rescue_from FileError do |e|
@@ -107,7 +109,6 @@ module Mcp
 
     private
 
-    MAX_FILE_BYTES = 20.megabytes
 
     # The file comes either from a URL or inline as base64 (for files that have no public link).
     def source_file_content
