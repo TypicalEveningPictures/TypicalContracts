@@ -109,7 +109,6 @@ module Mcp
 
     private
 
-
     # The file comes either from a URL or inline as base64 (for files that have no public link).
     def source_file_content
       return DownloadUtils.call(mcp_params['url'], validate: true).body if mcp_params['file_base64'].blank?
