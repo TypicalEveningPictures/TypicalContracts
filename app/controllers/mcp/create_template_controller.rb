@@ -65,10 +65,16 @@ module Mcp
 
       Templates.maybe_assign_access(@template)
 
+      upload = nil
+
       if mcp_params['url'].present? || mcp_params['file_base64'].present?
+        content = source_file_content
+        # Returned so the caller can check the file arrived intact.
+        upload = { bytes: content.bytesize, sha256: Digest::SHA256.hexdigest(content) }
+
         tempfile = Tempfile.new
         tempfile.binmode
-        tempfile.write(source_file_content)
+        tempfile.write(content)
         tempfile.rewind
 
         filename = source_filename
@@ -101,9 +107,11 @@ module Mcp
       SearchEntries.enqueue_reindex(@template)
 
       render_tool_result(
-        id: @template.id,
-        name: @template.name,
-        edit_url: edit_template_url(@template)
+        {
+          id: @template.id,
+          name: @template.name,
+          edit_url: edit_template_url(@template)
+        }.merge(upload ? { file: upload } : {})
       )
     end
 

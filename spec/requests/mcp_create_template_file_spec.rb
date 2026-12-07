@@ -33,7 +33,9 @@ RSpec.describe 'MCP create_template with file_base64' do
 
     body = response.parsed_body['result']
     expect(body['isError']).to be_falsey
-    template = Template.find(JSON.parse(body.dig('content', 0, 'text'))['id'])
+    data = JSON.parse(body.dig('content', 0, 'text'))
+    template = Template.find(data['id'])
+    expect(data['file']).to eq('bytes' => pdf.bytesize, 'sha256' => Digest::SHA256.hexdigest(pdf))
     expect(template.name).to eq('Inline upload')
     expect(template.documents.size).to eq(1)
     expect(template.schema.size).to eq(1)
