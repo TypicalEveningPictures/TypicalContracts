@@ -18,6 +18,15 @@ module Mcp
             type: 'string',
             description: 'Optional URL of a PDF or DOCX file to upload. If omitted, an empty template is ' \
                          'created and the returned edit_url can be used to upload a file via the UI.'
+          },
+          file_base64: {
+            type: 'string',
+            description: 'Optional PDF or DOCX file content, base64-encoded. Use instead of url when the file ' \
+                         'is not reachable by a public link.'
+          },
+          filename: {
+            type: 'string',
+            description: 'File name for file_base64, e.g. agreement.pdf (default: the template name + .pdf)'
           }
         },
         required: %w[name]
@@ -29,6 +38,12 @@ module Mcp
         openWorldHint: true
       }
     }.freeze
+
+    class FileError < StandardError; end
+
+    rescue_from FileError do |e|
+      render_tool_error(e.message)
+    end
 
     # rubocop:disable-next Metrics/MethodLength
     def call
@@ -48,13 +63,13 @@ module Mcp
 
       Templates.maybe_assign_access(@template)
 
-      if mcp_params['url'].present?
+      if mcp_params['url'].present? || mcp_params['file_base64'].present?
         tempfile = Tempfile.new
         tempfile.binmode
-        tempfile.write(DownloadUtils.call(mcp_params['url'], validate: true).body)
+        tempfile.write(source_file_content)
         tempfile.rewind
 
-        filename = File.basename(URI.decode_www_form_component(mcp_params['url']))
+        filename = source_filename
 
         file = ActionDispatch::Http::UploadedFile.new(
           tempfile:,
@@ -88,6 +103,31 @@ module Mcp
         name: @template.name,
         edit_url: edit_template_url(@template)
       )
+    end
+
+    private
+
+    MAX_FILE_BYTES = 20.megabytes
+
+    # The file comes either from a URL or inline as base64 (for files that have no public link).
+    def source_file_content
+      return DownloadUtils.call(mcp_params['url'], validate: true).body if mcp_params['file_base64'].blank?
+
+      encoded = mcp_params['file_base64'].to_s.sub(/\Adata:[^,]*,/, '').gsub(/\s+/, '')
+      raise FileError, 'file_base64 is too large (20 MB at most)' if encoded.bytesize > (MAX_FILE_BYTES * 4 / 3) + 4
+
+      Base64.strict_decode64(encoded)
+    rescue ArgumentError => e
+      raise FileError, "file_base64 is not valid base64: #{e.message}"
+    end
+
+    def source_filename
+      if mcp_params['file_base64'].present?
+        name = File.basename(mcp_params['filename'].to_s)
+        name.presence || "#{mcp_params['name'].presence || 'document'}.pdf"
+      else
+        File.basename(URI.decode_www_form_component(mcp_params['url']))
+      end
     end
   end
 end
