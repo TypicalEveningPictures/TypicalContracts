@@ -8,6 +8,8 @@
 //   2. The appearance button's icon for its current mode.
 //   3. Dark mode for upstream markup that hardcodes light colours (bg-white,
 //      Tailwind's neutral/gray scales, white text on neutral keys).
+//   4. TEP surfaces: the typicaleveningpictures.com gradient surface, 3D cards
+//      with a long cast shadow, recessed inputs and readable status chips.
 // The signed document itself (PDF page images) is never recoloured.
 
 // 1. Type -------------------------------------------------------------------
@@ -188,4 +190,127 @@ h3,
   .bg-white:has(> canvas) {
     background-color: #fff;
   }
+}
+
+// 4. TEP surfaces -------------------------------------------------------------
+//
+// Same depth language as typicaleveningpictures.com (websites/home/src/
+// index.css): a warm gradient surface, and cards that are physical objects
+// with a lit top edge, a thick dark bottom edge and a hard "golden hour" long
+// shadow cast down and to the right. Shadows are always neutral, never tinted.
+
+$tep-cast-dark:
+  inset 0 1px 0 rgba(255, 255, 255, 0.08),
+  0.3px 1px 0 rgba(0, 0, 0, 0.38),
+  0.7px 2px 0 rgba(0, 0, 0, 0.35),
+  1px 2.8px 0 rgba(0, 0, 0, 0.33),
+  1.4px 3.8px 0 rgba(0, 0, 0, 0.3),
+  1.7px 4.7px 0 rgba(0, 0, 0, 0.28),
+  2px 5.6px 0 rgba(0, 0, 0, 0.25),
+  2.4px 6.6px 0 rgba(0, 0, 0, 0.23),
+  2.7px 7.5px 0 rgba(0, 0, 0, 0.2),
+  3px 8.5px 0 rgba(0, 0, 0, 0.18),
+  3.4px 9.4px 0 rgba(0, 0, 0, 0.15),
+  3.8px 10.3px 0 rgba(0, 0, 0, 0.12),
+  4px 11.3px 0 rgba(0, 0, 0, 0.1);
+
+$tep-cast-light:
+  inset 0 1px 0 rgba(255, 255, 255, 0.9),
+  0.3px 1px 0 rgba(58, 40, 24, 0.14),
+  0.7px 2px 0 rgba(58, 40, 24, 0.13),
+  1px 2.8px 0 rgba(58, 40, 24, 0.12),
+  1.4px 3.8px 0 rgba(58, 40, 24, 0.11),
+  1.7px 4.7px 0 rgba(58, 40, 24, 0.1),
+  2px 5.6px 0 rgba(58, 40, 24, 0.09),
+  2.4px 6.6px 0 rgba(58, 40, 24, 0.08),
+  2.7px 7.5px 0 rgba(58, 40, 24, 0.07),
+  3px 8.5px 0 rgba(58, 40, 24, 0.06),
+  3.4px 9.4px 0 rgba(58, 40, 24, 0.05),
+  3.8px 10.3px 0 rgba(58, 40, 24, 0.04),
+  4px 11.3px 0 rgba(58, 40, 24, 0.03);
+
+// Cards: template tiles, submission rows, settings panels, collapsibles.
+$tep-cards: '.bg-base-200:is(.card, .collapse, .rounded-2xl, .rounded-xl):not(.btn, .badge, label)';
+
+html[data-theme='typical-dark'] body {
+  background-color: #17110d;
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgba(34, 24, 18, 0.5) 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 85%, rgba(8, 5, 3, 0.4) 0%, transparent 50%),
+    linear-gradient(135deg, #19120d 0%, #0a0705 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+html[data-theme='typical'] body {
+  background-color: #f5efe6;
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.7) 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 85%, rgba(214, 196, 172, 0.35) 0%, transparent 50%),
+    linear-gradient(135deg, #f8f3ec 0%, #ebe2d5 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+[data-theme='typical-dark'] #{$tep-cards} {
+  background-color: rgba(30, 27, 27, 0.72);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 30%, rgba(0, 0, 0, 0.04) 100%);
+  backdrop-filter: blur(16px) saturate(1.15);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 4px solid rgba(0, 0, 0, 0.35);
+  box-shadow: $tep-cast-dark;
+}
+
+[data-theme='typical'] #{$tep-cards} {
+  background-color: #fffdfa;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 30%, rgba(58, 40, 24, 0.02) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  border-left: 1px solid rgba(58, 40, 24, 0.06);
+  border-right: 1px solid rgba(58, 40, 24, 0.08);
+  border-bottom: 3px solid rgba(58, 40, 24, 0.14);
+  box-shadow: $tep-cast-light;
+}
+
+// Hover lift on cards that are links (template tiles, submission rows).
+a#{$tep-cards},
+a > #{$tep-cards} {
+  transition: transform 200ms ease;
+}
+
+a#{$tep-cards}:hover,
+a:hover > #{$tep-cards} {
+  transform: translateY(-2px);
+}
+
+// Inputs are recessed into the surface (site: .input-recessed).
+[data-theme='typical-dark'] :is(.base-input, .base-textarea, .base-select, .input-bordered, .textarea-bordered, .select-bordered) {
+  background-color: rgba(10, 8, 7, 0.6);
+  border-color: rgba(0, 0, 0, 0.3) rgba(255, 255, 255, 0.03) rgba(255, 255, 255, 0.06) rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+[data-theme='typical'] :is(.base-input, .base-textarea, .base-select, .input-bordered, .textarea-bordered, .select-bordered) {
+  background-color: #fffdfa;
+  box-shadow: inset 0 2px 3px rgba(58, 40, 24, 0.08);
+}
+
+// Status chips: tinted fill, readable ink, in both modes (upstream's
+// bg-opacity-50 left white text on a pale fill in light mode).
+.badge.bg-opacity-50 {
+  border-width: 1px;
+  font-weight: 700;
+
+  &.badge-info { background-color: rgba(63, 143, 210, 0.16); border-color: rgba(63, 143, 210, 0.35); color: #1f5f96; }
+  &.badge-success { background-color: rgba(47, 158, 99, 0.16); border-color: rgba(47, 158, 99, 0.35); color: #1d6e43; }
+  &.badge-warning { background-color: rgba(214, 154, 31, 0.18); border-color: rgba(214, 154, 31, 0.4); color: #855c0a; }
+  &.badge-error { background-color: rgba(179, 38, 62, 0.14); border-color: rgba(179, 38, 62, 0.35); color: #8e1c30; }
+}
+
+[data-theme='typical-dark'] .badge.bg-opacity-50 {
+  &.badge-info { background-color: rgba(111, 176, 234, 0.16); border-color: rgba(111, 176, 234, 0.35); color: #9fcaf2; }
+  &.badge-success { background-color: rgba(76, 194, 131, 0.16); border-color: rgba(76, 194, 131, 0.35); color: #8adbb0; }
+  &.badge-warning { background-color: rgba(239, 194, 74, 0.16); border-color: rgba(239, 194, 74, 0.4); color: #f3d27f; }
+  &.badge-error { background-color: rgba(239, 95, 115, 0.16); border-color: rgba(239, 95, 115, 0.35); color: #f59aa7; }
 }
