@@ -52,6 +52,16 @@ h3,
   outline-color: hsl(var(--p));
 }
 
+// Code blocks (API, webhooks, embedding, MCP): one dark panel in both modes.
+// daisyUI paints .mockup-code with the theme's neutral colour, which is gold
+// in "typical-dark"; the syntax colours (HighlightCode, base16.dark) are made
+// for a near-black background, so pin that instead of following the theme.
+.mockup-code {
+  background-color: #0f0d0b;
+  color: #ece8e3;
+  border: 1px solid #2b2520;
+}
+
 // 3. Dark mode for hardcoded light colours ----------------------------------
 
 [data-theme='typical-dark'] {
