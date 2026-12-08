@@ -169,4 +169,13 @@ h3,
   .bg-white > img {
     background-color: #fff;
   }
+
+  // Signature and initials pads stay white: signers draw dark ink on paper,
+  // and the ink colour is the same in both modes. Covers the drawing canvas,
+  // the overlay shown behind the QR code, and the QR code's own card.
+  canvas.draw-canvas,
+  canvas.draw-canvas ~ .bg-white,
+  .bg-white:has(> canvas) {
+    background-color: #fff;
+  }
 }
