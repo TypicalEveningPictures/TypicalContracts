@@ -217,8 +217,10 @@ module Templates
     end
 
     # A tagged text field named "Signature" becomes a signature field and one
-    # named "Date signed" is stamped with the signing date. Other tagged text
-    # fields hold multi-line values, so they are top-aligned at 10 pt.
+    # named "Date signed" is stamped with the signing date: a read-only date
+    # field whose value is "{{date}}", the same field the builder makes from
+    # its "Date signed" button. Other tagged text fields hold multi-line
+    # values, so they are top-aligned at 10 pt.
     def apply_tagged_field_type(field)
       return unless field['type'] == 'text'
 
@@ -227,7 +229,9 @@ module Templates
         field['type'] = 'signature'
         field.delete('preferences')
       when /\Adate signed\z/i
-        field['type'] = 'datenow'
+        field['type'] = 'date'
+        field['readonly'] = true
+        field['default_value'] = '{{date}}'
         field.delete('preferences')
       else
         field['preferences'] = (field['preferences'] || {}).merge('valign' => 'top', 'font_size' => 10)

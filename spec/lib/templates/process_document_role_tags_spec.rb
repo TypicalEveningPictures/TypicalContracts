@@ -15,7 +15,8 @@ RSpec.describe Templates::ProcessDocument do
 
       expect(template.submitters.pluck('name')).to eq(%w[Company Partner])
       expect(fields.pluck('name')).to eq(['Partner name', 'Signature', 'Date signed'])
-      expect(fields.pluck('type')).to eq(%w[text signature datenow])
+      expect(fields.pluck('type')).to eq(%w[text signature date])
+      expect(fields[2]).to include('readonly' => true, 'default_value' => '{{date}}')
       expect(fields[0]['submitter_uuid']).to eq(template.submitters[0]['uuid'])
       expect(fields[1]['submitter_uuid']).to eq(template.submitters[1]['uuid'])
       expect(fields[0]['preferences']).to include('valign' => 'top', 'font_size' => 10)
