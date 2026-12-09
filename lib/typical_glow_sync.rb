@@ -103,7 +103,9 @@ module TypicalGlowSync
       fields.each do |field|
         next unless field['submitter_uuid'] == s.uuid && VALUE_FIELD_TYPES.include?(field['type'])
 
-        value = s.values[field['uuid']]
+        # A value filled in at send time lives in the field's default_value
+        # until the signer submits; after that it is in the signer's values.
+        value = s.values[field['uuid']].presence || field['default_value']
         next if value.blank? || field['name'].blank?
 
         (acc[role] ||= {})[field['name']] = value

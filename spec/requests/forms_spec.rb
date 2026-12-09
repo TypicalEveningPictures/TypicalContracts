@@ -77,6 +77,19 @@ describe 'Submit Form' do
       expect(response.parsed_body['status']).to eq('completed')
     end
 
+    it 'reports values filled in at send time before anyone signs' do
+      fields = submission.template_fields.map do |f|
+        f['submitter_uuid'] == signer.uuid ? f.merge('default_value' => 'Filled at send') : f
+      end
+      submission.update!(template_fields: fields)
+      field_name = fields.find { |f| f['submitter_uuid'] == signer.uuid }['name']
+      role = submission.template_submitters.find { |ts| ts['uuid'] == signer.uuid }['name']
+
+      get "/s/#{signer.slug}/status"
+
+      expect(response.parsed_body.dig('values', role, field_name)).to eq('Filled at send')
+    end
+
     it 'says not found for an unknown slug' do
       get '/s/no-such-slug/status'
 
