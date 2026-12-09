@@ -22,4 +22,34 @@ describe 'Submit Form' do
       expect(response.parsed_body['error']).to eq(I18n.t('form_is_view_only'))
     end
   end
+
+  describe 'GET /s/:slug for an archived agreement that was sent again' do
+    let(:old_submission) { create(:submission, :with_submitters, template:, created_at: 2.days.ago) }
+    let(:old_signer) { old_submission.submitters.first }
+
+    def resend(emails)
+      create(:submission, :with_submitters, template:).tap do |s|
+        s.submitters.each_with_index { |sub, i| sub.update!(email: emails[i]) }
+      end
+    end
+
+    before { old_submission.update!(archived_at: Time.current) }
+
+    it 'redirects to the live agreement for the same recipients' do
+      new_submission = resend(old_submission.submitters.map(&:email))
+      new_signer = new_submission.submitters.find { |s| s.email == old_signer.email }
+
+      get submit_form_path(slug: old_signer.slug)
+
+      expect(response).to redirect_to(submit_form_path(new_signer.slug))
+    end
+
+    it 'shows the archived page when the agreement went to other recipients' do
+      resend([old_signer.email, 'someone-else@example.com'])
+
+      get submit_form_path(slug: old_signer.slug)
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

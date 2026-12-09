@@ -127,6 +127,11 @@ class SubmitFormController < ApplicationController
   end
 
   def maybe_render_locked_page
+    # Typical Contracts: a link from an earlier email opens the agreement that replaced it.
+    replacement = !@submitter.account.archived_at? && Submitters::FindReplacement.call(@submitter)
+
+    return redirect_to submit_form_path(replacement.slug, lang:) if replacement
+
     return render :archived if @submitter.submission.template&.archived_at? ||
                                @submitter.submission.archived_at? ||
                                @submitter.account.archived_at?
