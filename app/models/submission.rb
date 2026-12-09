@@ -121,6 +121,10 @@ class Submission < ApplicationRecord
     preserved: 'preserved'
   }, scope: false, prefix: true
 
+  # Typical Contracts: archiving or restoring an agreement closes or reopens
+  # its Slate signing tasks (TypicalGlowSync).
+  after_commit :notify_typical_glow, on: :update, if: :saved_change_to_archived_at?
+
   def expired?
     expire_at && expire_at <= Time.current
   end
@@ -186,5 +190,11 @@ class Submission < ApplicationRecord
     return if combined_document.blank?
 
     ActiveStorage::Blob.proxy_url(combined_document.blob, expires_at:)
+  end
+
+  private
+
+  def notify_typical_glow
+    TypicalGlowSync.notify(submitters.pluck(:slug))
   end
 end

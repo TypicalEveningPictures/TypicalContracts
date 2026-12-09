@@ -52,4 +52,53 @@ describe 'Submit Form' do
       expect(response).to have_http_status(:ok)
     end
   end
+
+  describe 'GET /s/:slug/status' do
+    let(:signer) { submission.submitters.find { |e| e.uuid != viewer_uuid } }
+
+    it "reports the signer's state for Slate signing tasks" do
+      get "/s/#{signer.slug}/status"
+
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      expect(body['slug']).to eq(signer.slug)
+      expect(body['email']).to eq(signer.email)
+      expect(body['status']).to eq('open')
+      expect(body['viewer']).to be(false)
+      expect(body['url']).to end_with("/s/#{signer.slug}")
+      expect(body['signers'].size).to eq(2)
+    end
+
+    it 'reports a signed agreement as completed' do
+      signer.update!(completed_at: Time.current)
+
+      get "/s/#{signer.slug}/status"
+
+      expect(response.parsed_body['status']).to eq('completed')
+    end
+
+    it 'says not found for an unknown slug' do
+      get '/s/no-such-slug/status'
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'Glow notices' do
+    around do |example|
+      ENV['TYPICAL_GLOW_EVENTS_URL'] = 'https://glow.test/v1/contracts/events'
+      example.run
+    ensure
+      ENV.delete('TYPICAL_GLOW_EVENTS_URL')
+    end
+
+    it 'queues a notice when a signer signs' do
+      signer = submission.submitters.first
+      TypicalGlowNotifyJob.clear
+
+      signer.update!(completed_at: Time.current)
+
+      expect(TypicalGlowNotifyJob.jobs.map { |j| j['args'].first['slugs'] }).to include([signer.slug])
+    end
+  end
 end

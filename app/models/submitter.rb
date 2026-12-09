@@ -74,6 +74,9 @@ class Submitter < ApplicationRecord
 
   after_destroy :anonymize_email_events, if: -> { Docuseal.multitenant? }
 
+  # Typical Contracts: Slate signing tasks follow each signer (TypicalGlowSync).
+  after_commit :notify_typical_glow, on: %i[create update]
+
   def status
     if declined_at?
       'declined'
@@ -130,6 +133,14 @@ class Submitter < ApplicationRecord
 
   def set_template_id
     self.template_id = submission&.template_id
+  end
+
+  def notify_typical_glow
+    return unless previously_new_record? || saved_change_to_sent_at? ||
+                  saved_change_to_completed_at? || saved_change_to_declined_at? ||
+                  saved_change_to_email?
+
+    TypicalGlowSync.notify(slug)
   end
 
   def anonymize_email_events
