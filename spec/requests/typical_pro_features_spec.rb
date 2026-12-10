@@ -18,6 +18,7 @@ RSpec.describe 'Typical Contracts features' do
       expect(AccountLogos.load(account)).to be_present
 
       submission = create(:submission, :with_submitters, template:, created_by_user: user)
+      sign_out(user) # a signing link opens for its signer only, not for the signed-in admin
       get submit_form_path(slug: submission.submitters.first.slug)
 
       expect(response.body).to include("alt=\"#{ERB::Util.html_escape(account.name)}\"")

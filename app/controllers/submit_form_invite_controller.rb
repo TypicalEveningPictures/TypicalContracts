@@ -7,6 +7,10 @@ class SubmitFormInviteController < ApplicationController
   def create
     @submitter = Submitter.find_by!(slug: params[:submit_form_slug])
 
+    refuse_others_signing_link
+
+    return if performed?
+
     return head :unprocessable_content unless can_invite?(@submitter)
 
     invite_submitters = filter_invite_submitters(@submitter, 'invite_by_uuid')

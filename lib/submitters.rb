@@ -20,6 +20,21 @@ module Submitters
 
   module_function
 
+  # Typical: a signing link signs as that person, so only the signer ever sees or opens it (Sir,
+  # 2026-12-09: "Even admins can't sign for people."). True when `user` is the submitter.
+  def own_link?(submitter, user)
+    return false if submitter.nil? || user.nil?
+
+    submitter.email.present? && user.email.present? && submitter.email.strip.casecmp?(user.email.strip)
+  end
+
+  # Typical: true when this browser may use the signing link. Signed out = the person who holds the
+  # emailed link (the signer). Signed in = only when the account is the signer's own, so an admin
+  # or anyone else signed in to Typical Contracts can never open, fill or sign someone else's form.
+  def link_open_to?(submitter, user)
+    user.nil? || own_link?(submitter, user)
+  end
+
   def search(current_user, submitters, keyword)
     if Docuseal.fulltext_search?
       fulltext_search(current_user, submitters, keyword)

@@ -1,0 +1,25 @@
+<%# Typical: shown when someone signed in to Typical Contracts opens another person's signing link. %>
+<div class="max-w-md mx-auto px-2 mt-12 mb-4">
+  <div class="space-y-6 mx-auto">
+    <div class="space-y-6">
+      <div class="flex items-center justify-center">
+        <%= render 'start_form/banner' %>
+      </div>
+      <div class="flex items-center bg-base-200 rounded-xl p-4 mb-4">
+        <div class="flex items-center">
+          <div class="mr-3">
+            <%= svg_icon('writing_sign', class: 'w-10 h-10') %>
+          </div>
+          <div dir="auto">
+            <p class="text-lg font-bold mb-1"><%= @submitter.submission.name || @submitter.submission.template&.name %></p>
+            <p class="text-sm">This signing link is for its signer only. You are signed in as <%= current_user.email %>, so you can't open or sign this form.</p>
+          </div>
+        </div>
+      </div>
+      <% if can?(:read, @submitter.submission) %>
+        <a href="<%= submission_path(@submitter.submission) %>" class="base-button w-full">View a read-only copy</a>
+      <% end %>
+    </div>
+  </div>
+</div>
+<%= render 'shared/attribution', link_path: '/start', account: @submitter.account %>

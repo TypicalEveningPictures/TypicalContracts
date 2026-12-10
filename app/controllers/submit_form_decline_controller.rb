@@ -5,6 +5,7 @@ class SubmitFormDeclineController < ApplicationController
   skip_authorization_check
 
   before_action :load_submitter
+  before_action :refuse_others_signing_link
 
   def create
     return redirect_to submit_form_path(@submitter.slug) if declining_disabled? ||

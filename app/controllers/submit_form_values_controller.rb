@@ -7,6 +7,10 @@ class SubmitFormValuesController < ApplicationController
   def index
     @submitter = Submitter.find_by!(slug: params[:submit_form_slug])
 
+    refuse_others_signing_link
+
+    return if performed?
+
     return render json: {} if @submitter.completed_at? ||
                               @submitter.declined_at? ||
                               @submitter.submission.template&.archived_at? ||

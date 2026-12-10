@@ -358,7 +358,6 @@ describe 'Submission API' do
         submission_id: submission.id,
         uuid: submitter.uuid,
         email: submitter.email,
-        slug: submitter.slug,
         sent_at: submitter.sent_at,
         opened_at: submitter.opened_at,
         completed_at: submitter.completed_at,
@@ -416,7 +415,6 @@ describe 'Submission API' do
         submission_id: submission.id,
         uuid: submitter.uuid,
         email: submitter.email,
-        slug: submitter.slug,
         sent_at: submitter.sent_at,
         opened_at: submitter.opened_at,
         completed_at: submitter.completed_at,
@@ -486,7 +484,6 @@ describe 'Submission API' do
         submission_id: submission.id,
         uuid: submitter.uuid,
         email: submitter.email,
-        slug: submitter.slug,
         sent_at: submitter.sent_at,
         opened_at: submitter.opened_at,
         completed_at: submitter.completed_at,
@@ -501,7 +498,6 @@ describe 'Submission API' do
         metadata: {},
         preferences: { send_email: true, send_sms: false },
         role: submitter.template.submitters.find { |s| s['uuid'] == submitter.uuid }['name'],
-        embed_src: "#{Docuseal::DEFAULT_APP_URL}/s/#{submitter.slug}",
         values: Submitters::SerializeForWebhook.build_values_array(submitter)
       }
     end

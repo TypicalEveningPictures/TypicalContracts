@@ -3,7 +3,9 @@
 module Submitters
   module SerializeForApi
     SERIALIZE_PARAMS = {
-      only: %i[id slug uuid name email phone completed_at declined_at external_id
+      # Typical: no `slug` and no `embed_src`. The slug is the signing link, which only its signer
+      # ever gets (by email), never an admin or API caller (Sir, 2026-12-09).
+      only: %i[id uuid name email phone completed_at declined_at external_id
                submission_id metadata opened_at sent_at created_at updated_at],
       methods: %i[status application_key]
     }.freeze
@@ -17,7 +19,7 @@ module Submitters
 
     module_function
 
-    def call(submitter, with_template: false, with_events: false, with_documents: true, with_urls: false,
+    def call(submitter, with_template: false, with_events: false, with_documents: true,
              with_values: true, params: {}, expires_at: Accounts.link_expires_at(Account.new(id: submitter.account_id)))
       ActiveRecord::Associations::Preloader.new(
         records: [submitter],
@@ -50,11 +52,6 @@ module Submitters
       additional_attrs['role'] =
         (submitter.submission.template_submitters ||
          submitter.submission.template.submitters).find { |e| e['uuid'] == submitter.uuid }['name']
-
-      if with_urls
-        additional_attrs['embed_src'] =
-          Rails.application.routes.url_helpers.submit_form_url(slug: submitter.slug, **Docuseal.default_url_options)
-      end
 
       submitter.as_json(SERIALIZE_PARAMS).merge(additional_attrs)
     end

@@ -75,7 +75,7 @@ module Api
 
       SearchEntries.enqueue_reindex(@submitter)
 
-      render json: Submitters::SerializeForApi.call(@submitter, with_template: false, with_urls: true,
+      render json: Submitters::SerializeForApi.call(@submitter, with_template: false,
                                                                 with_events: false, params:)
     rescue Submitters::NormalizeValues::BaseError, Submitters::SubmitValues::ValidationError,
            DownloadUtils::UnableToDownload => e

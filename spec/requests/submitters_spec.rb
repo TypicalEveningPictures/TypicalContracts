@@ -121,7 +121,6 @@ describe 'Submitter API' do
       uuid: submitter.uuid,
       email: submitter.email,
       status: submitter.status,
-      slug: submitter.slug,
       sent_at: submitter.sent_at,
       opened_at: submitter.opened_at,
       completed_at: submitter.completed_at,
@@ -157,6 +156,5 @@ describe 'Submitter API' do
 
   def update_submitter_body(submitter)
     submitter_body(submitter).except(:template, :submission_events)
-                             .merge(embed_src: "#{Docuseal::DEFAULT_APP_URL}/s/#{submitter.slug}")
   end
 end

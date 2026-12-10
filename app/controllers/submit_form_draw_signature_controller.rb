@@ -10,6 +10,10 @@ class SubmitFormDrawSignatureController < ApplicationController
   def show
     @submitter = Submitter.find_by!(slug: params[:slug])
 
+    refuse_others_signing_link
+
+    return if performed?
+
     return redirect_to submit_form_completed_path(@submitter.slug) if @submitter.completed_at?
 
     return redirect_to submit_form_path(@submitter.slug) if @submitter.viewer?

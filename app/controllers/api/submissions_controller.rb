@@ -192,7 +192,7 @@ module Api
     def build_create_json(submissions)
       json = submissions.flat_map do |submission|
         submission.submitters.map do |s|
-          Submitters::SerializeForApi.call(s, with_documents: false, with_urls: true, params:)
+          Submitters::SerializeForApi.call(s, with_documents: false, params:)
         end
       end
 

@@ -79,6 +79,18 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # Typical: refuses a signing link (/s/:slug and the calls the form makes) for a signed-in user who
+  # is not that signer (Sir, 2026-12-09: "Even admins can't sign for people.").
+  def refuse_others_signing_link
+    return if @submitter.nil? || Submitters.link_open_to?(@submitter, current_user)
+
+    if request.format.html?
+      render 'submit_form/not_your_link', layout: 'form', status: :forbidden
+    else
+      render json: { error: 'This signing link is for its signer only.' }, status: :forbidden
+    end
+  end
+
   def turbo_infinite_scroll?
     request.headers['HTTP_X_TURBO_INFINITE_SCROLL'].present?
   end
